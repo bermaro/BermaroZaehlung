@@ -1,5 +1,9 @@
 # Release Notes for BERMARO Counter
 
+## 1.1.1
+
+- Basket, checkout and order confirmation are also recognised when they are built as ShopBuilder categories.
+
 ## 1.1.0
 
 - Store ID added so that figures of several stores do not mix.

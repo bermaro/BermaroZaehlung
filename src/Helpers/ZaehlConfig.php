@@ -2,6 +2,8 @@
 
 namespace BermaroZaehlung\Helpers;
 
+use IO\Extensions\Constants\ShopUrls;
+use IO\Helper\RouteConfig;
 use IO\Helper\Utils;
 use IO\Services\TemplateService;
 use Plenty\Plugin\ConfigRepository;
@@ -82,6 +84,23 @@ class ZaehlConfig
         }
         if (strpos($vorlage, 'tpl.confirmation') === 0) {
             return 'bestellbestaetigung';
+        }
+
+        // Ist der Warenkorb (oder die Kasse) als Kategorie mit dem ShopBuilder gebaut, meldet der Shop
+        // nur eine allgemeine Kategorie-Vorlage. Dann entscheidet die Adresse, wie im Shop selbst.
+        if (strpos($vorlage, 'tpl.category') === 0) {
+            /** @var ShopUrls $shopUrls */
+            $shopUrls = pluginApp(ShopUrls::class);
+
+            if ($shopUrls->is(RouteConfig::BASKET)) {
+                return 'warenkorb';
+            }
+            if ($shopUrls->is(RouteConfig::CHECKOUT)) {
+                return 'kasse';
+            }
+            if ($shopUrls->is(RouteConfig::CONFIRMATION)) {
+                return 'bestellbestaetigung';
+            }
         }
 
         return '';

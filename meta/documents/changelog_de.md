@@ -1,5 +1,9 @@
 # Release Notes für BERMARO Zählung
 
+## 1.1.1
+
+- Warenkorb, Kasse und Bestellbestätigung werden auch erkannt, wenn sie als Kategorie mit dem ShopBuilder gebaut sind.
+
 ## 1.1.0
 
 - Shop-Nummer ergänzt, damit sich die Zahlen mehrerer Shops nicht mischen.
