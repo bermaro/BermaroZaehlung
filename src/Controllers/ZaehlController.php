@@ -46,13 +46,6 @@ class ZaehlController extends Controller
                     // Nur im Testbetrieb: heutige Summen ins Plenty-Log schreiben, zur Kontrolle
                     $heute = date('Y-m-d');
                     $this->getLogger(__METHOD__)->report('BermaroZaehlung::Log.testStand', [
-                        'art'    => [
-                            'ziel'    => $request->header('sec-fetch-dest', ''),
-                            'modus'   => $request->header('sec-fetch-mode', ''),
-                            'zweck'   => $request->header('sec-purpose', $request->header('purpose', '')),
-                            'herkunft' => $request->header('referer', ''),
-                            'browser' => $request->header('user-agent', '')
-                        ],
                         'summen' => $zaehlService->summen($config->shopNummer(), $heute, $heute)
                     ]);
                 }

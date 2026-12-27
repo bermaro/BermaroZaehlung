@@ -1,6 +1,6 @@
 # Release Notes für BERMARO Zählung
 
-## 1.1.3
+## 1.1.5
 
 - Fehler behoben: Das Ausschalten der Zählung bleibt jetzt gespeichert.
 

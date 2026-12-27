@@ -1,6 +1,6 @@
 # Release Notes for BERMARO Counter
 
-## 1.1.3
+## 1.1.5
 
 - Fixed: switching the counter off is now remembered.
 
