@@ -1,5 +1,9 @@
 # Release Notes für BERMARO Zählung
 
+## 1.1.7
+
+- Neu: Im Testbetrieb steht im unsichtbaren Zählbild, ob der Aufruf gespeichert wurde.
+
 ## 1.1.6
 
 - Fehler behoben: Der Warenkorb wird auch gezählt, wenn der Shop zwei Warenkorb-Adressen hat.

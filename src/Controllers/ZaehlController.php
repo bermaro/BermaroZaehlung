@@ -35,27 +35,40 @@ class ZaehlController extends Controller
      */
     public function bild(Request $request, Response $response, ZaehlConfig $config, ZaehlService $zaehlService, $seite)
     {
+        // Kurzer Status für die Kontrolle, steht nur im Testbetrieb im Bild. Enthält nichts über den Besucher.
+        $status = 'nicht aktiv';
+
         try {
             if (in_array($seite, ZaehlConfig::SEITEN, true)
                 && $config->istAktiv()
                 && !$this->hatWidersprochen($request)
             ) {
+                $status = 'gestartet';
                 $zaehlService->zaehle($config->shopNummer(), $seite, $config->istTestbetrieb());
+                $status = 'gespeichert';
 
                 if ($config->istTestbetrieb()) {
                     // Nur im Testbetrieb: heutige Summen ins Plenty-Log schreiben, zur Kontrolle
                     $heute = date('Y-m-d');
-                    $this->getLogger(__METHOD__)->report('BermaroZaehlung::Log.testStand', [
-                        'summen' => $zaehlService->summen($config->shopNummer(), $heute, $heute)
-                    ]);
+                    $summen = $zaehlService->summen($config->shopNummer(), $heute, $heute);
+                    foreach ($summen as $summe) {
+                        $status .= ' ' . $summe['seite'] . ':' . $summe['anzahl'];
+                    }
+                    $this->getLogger(__METHOD__)->report('BermaroZaehlung::Log.testStand', ['summen' => $summen]);
                 }
             }
         } catch (\Throwable $exception) {
+            $status .= ', dann Fehler';
             // Das Bild wird trotzdem ausgeliefert, damit im Shop nichts kaputt aussieht
             $this->getLogger(__METHOD__)->error('BermaroZaehlung::Log.zaehlFehler', ['message' => $exception->getMessage()]);
         }
 
-        return $response->make(self::BILD, 200, [
+        $bild = self::BILD;
+        if ($config->istTestbetrieb()) {
+            $bild = str_replace('></svg>', '><desc>' . $status . '</desc></svg>', $bild);
+        }
+
+        return $response->make($bild, 200, [
             'Content-Type'  => 'image/svg+xml',
             'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0'
         ]);

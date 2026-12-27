@@ -1,5 +1,9 @@
 # Release Notes for BERMARO Counter
 
+## 1.1.7
+
+- New: in test mode the invisible counter image states whether the visit was stored.
+
 ## 1.1.6
 
 - Fixed: the basket is also counted when the shop has two basket addresses.
