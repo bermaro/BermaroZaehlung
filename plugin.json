@@ -3,7 +3,7 @@
     "namespace"         : "BermaroZaehlung",
     "marketplaceName"   : {"de": "BERMARO Zählung (anonym)", "en": "BERMARO Counter (anonymous)"},
     "type"              : "template",
-    "version"           : "1.1.3",
+    "version"           : "1.1.4",
     "license"           : "Proprietary",
     "price"             : 0.00,
     "description"       : "Zählt anonym, wie oft Produktseite, Warenkorb, Kasse und Bestellbestätigung aufgerufen werden. Gespeichert werden nur Shop, Datum, Seitenart und Anzahl.",
