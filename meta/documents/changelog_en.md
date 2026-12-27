@@ -1,5 +1,9 @@
 # Release Notes for BERMARO Counter
 
+## 1.1.2
+
+- In test mode the totals of the day are written to the Plenty log.
+
 ## 1.1.1
 
 - Basket, checkout and order confirmation are also recognised when they are built as ShopBuilder categories.

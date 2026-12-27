@@ -1,5 +1,9 @@
 # Release Notes für BERMARO Zählung
 
+## 1.1.2
+
+- Im Testbetrieb stehen die heutigen Summen zur Kontrolle im Plenty-Log.
+
 ## 1.1.1
 
 - Warenkorb, Kasse und Bestellbestätigung werden auch erkannt, wenn sie als Kategorie mit dem ShopBuilder gebaut sind.

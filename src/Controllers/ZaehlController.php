@@ -41,6 +41,14 @@ class ZaehlController extends Controller
                 && !$this->hatWidersprochen($request)
             ) {
                 $zaehlService->zaehle($config->shopNummer(), $seite, $config->istTestbetrieb());
+
+                if ($config->istTestbetrieb()) {
+                    // Nur im Testbetrieb: heutige Summen ins Plenty-Log schreiben, zur Kontrolle
+                    $heute = date('Y-m-d');
+                    $this->getLogger(__METHOD__)->report('BermaroZaehlung::Log.testStand', [
+                        'summen' => $zaehlService->summen($config->shopNummer(), $heute, $heute)
+                    ]);
+                }
             }
         } catch (\Throwable $exception) {
             // Das Bild wird trotzdem ausgeliefert, damit im Shop nichts kaputt aussieht
