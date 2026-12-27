@@ -1,0 +1,38 @@
+{
+    "name"              : "BermaroZaehlung",
+    "namespace"         : "BermaroZaehlung",
+    "marketplaceName"   : {"de": "BERMARO Zählung (anonym)", "en": "BERMARO Counter (anonymous)"},
+    "type"              : "template",
+    "version"           : "1.0.0",
+    "license"           : "Proprietary",
+    "price"             : 0.00,
+    "description"       : "Zählt anonym, wie oft Produktseite, Warenkorb, Kasse und Bestellbestätigung aufgerufen werden. Gespeichert werden nur Datum, Seitenart und Anzahl.",
+    "shortDescription"  : {"de": "Anonyme Zählung der Seitenaufrufe ohne Kennung", "en": "Anonymous page counter without identifiers"},
+    "categories"        : ["3527"],
+    "author"            : "BERMARO GmbH",
+    "email"             : "mail@bermaro.com",
+    "phone"             : "+49 961 9304937",
+    "keywords"          : ["zaehlung", "statistik", "anonym"],
+    "require"           : {
+        "IO"    : ">=5.0.0",
+        "Ceres" : ">=5.0.0"
+    },
+    "platform"          : {
+        "php": ">=7.3 <8.1"
+    },
+    "serviceProvider"   : "BermaroZaehlung\\Providers\\BermaroZaehlungServiceProvider",
+    "javaScriptFiles"   : [],
+    "containers"        : [],
+    "dataProviders"     : [
+        {
+            "key"                    : "BermaroZaehlung\\Containers\\ZaehlbildContainer",
+            "name"                   : "BERMARO Zählung: unsichtbares Zählbild",
+            "description"            : "Bindet auf Produktseite, Warenkorb, Kasse und Bestellbestätigung das unsichtbare Zählbild ein.",
+            "defaultLayoutContainer" : "Ceres::PageDesign.AfterOpeningBodyTag"
+        }
+    ],
+    "dependencies"      : [],
+    "runOnBuild"        : [
+        "BermaroZaehlung\\Migrations\\TabellenAnlegen"
+    ]
+}

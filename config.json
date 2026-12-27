@@ -1,0 +1,34 @@
+{
+    "formatVersion": 1,
+    "menu": {
+        "Config.tabGeneral": {
+            "label": "Config.tabGeneral",
+            "formFields": {
+                "general.active": {
+                    "type": "checkBox",
+                    "required": false,
+                    "label": "Config.active",
+                    "options": {
+                        "defaultValue": "false"
+                    }
+                },
+                "general.testMode": {
+                    "type": "checkBox",
+                    "required": false,
+                    "label": "Config.testMode",
+                    "options": {
+                        "defaultValue": "true"
+                    }
+                },
+                "general.plentyId": {
+                    "type": "inputText",
+                    "required": true,
+                    "label": "Config.plentyId",
+                    "options": {
+                        "defaultValue": "22871"
+                    }
+                }
+            }
+        }
+    }
+}

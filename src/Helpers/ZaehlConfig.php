@@ -1,0 +1,98 @@
+<?php
+
+namespace BermaroZaehlung\Helpers;
+
+use IO\Helper\Utils;
+use IO\Services\TemplateService;
+use Plenty\Plugin\ConfigRepository;
+
+/**
+ * Liest die Einstellungen des Plugins und erkennt die Seitenart.
+ */
+class ZaehlConfig
+{
+    /** Vorsilbe, mit der Zahlen aus dem Testbetrieb getrennt gespeichert werden */
+    const TEST_VORSILBE = 'test_';
+
+    /** Die einzigen Seitenarten, die gezählt werden */
+    const SEITEN = ['produktseite', 'warenkorb', 'kasse', 'bestellbestaetigung'];
+
+    /** @var ConfigRepository */
+    private $config;
+
+    /**
+     * @param ConfigRepository $config
+     */
+    public function __construct(ConfigRepository $config)
+    {
+        $this->config = $config;
+    }
+
+    /**
+     * Ist die Zählung eingeschaltet und sind wir im richtigen Shop?
+     *
+     * @return bool
+     */
+    public function istAktiv(): bool
+    {
+        $gewuenschterShop = (int)$this->config->get('BermaroZaehlung.general.plentyId', 0);
+
+        return $this->liesSchalter('general.active', false)
+            && $gewuenschterShop > 0
+            && $gewuenschterShop === (int)Utils::getPlentyId();
+    }
+
+    /**
+     * Läuft das Plugin im Testbetrieb? Im Zweifel ja, damit nie versehentlich echte Zahlen entstehen.
+     *
+     * @return bool
+     */
+    public function istTestbetrieb(): bool
+    {
+        return $this->liesSchalter('general.testMode', true);
+    }
+
+    /**
+     * Seitenart der gerade angezeigten Seite, leer wenn sie nicht gezählt wird.
+     *
+     * @return string
+     */
+    public function aktuelleSeite(): string
+    {
+        $vorlage = (string)TemplateService::$currentTemplate;
+
+        if ($vorlage === 'tpl.item') {
+            return 'produktseite';
+        }
+        if (strpos($vorlage, 'tpl.basket') === 0) {
+            return 'warenkorb';
+        }
+        if (strpos($vorlage, 'tpl.checkout') === 0) {
+            return 'kasse';
+        }
+        if (strpos($vorlage, 'tpl.confirmation') === 0) {
+            return 'bestellbestaetigung';
+        }
+
+        return '';
+    }
+
+    /**
+     * Plenty liefert Schalter je nach Stelle als true, "true", "1" oder 1.
+     *
+     * @param string $schluessel
+     * @param bool   $standard
+     * @return bool
+     */
+    private function liesSchalter(string $schluessel, bool $standard): bool
+    {
+        $wert = $this->config->get('BermaroZaehlung.' . $schluessel, $standard);
+
+        // Fehlt der Eintrag, gilt der sichere Standard
+        if ($wert === null || $wert === '') {
+            return $standard;
+        }
+
+        return $wert === true || $wert === 1 || $wert === '1' || $wert === 'true';
+    }
+}
