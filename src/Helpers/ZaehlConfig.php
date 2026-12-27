@@ -7,6 +7,7 @@ use IO\Helper\RouteConfig;
 use IO\Helper\Utils;
 use IO\Services\TemplateService;
 use Plenty\Plugin\ConfigRepository;
+use Plenty\Plugin\Http\Request;
 
 /**
  * Liest die Einstellungen des Plugins und erkennt die Seitenart.
@@ -101,6 +102,29 @@ class ZaehlConfig
             if ($shopUrls->is(RouteConfig::CONFIRMATION)) {
                 return 'bestellbestaetigung';
             }
+
+            // Manche Shops haben zwei Adressen für dieselbe Seite, zum Beispiel /basket und
+            // /content/warenkorb. Der Shop kennt nur die eingestellte, deshalb hier die zweite.
+            return $this->seiteAusAdresse();
+        }
+
+        return '';
+    }
+
+    /**
+     * Erkennt Warenkorb, Kasse und Bestellbestätigung an der Adresse /content/...
+     *
+     * @return string
+     */
+    private function seiteAusAdresse(): string
+    {
+        /** @var Request $request */
+        $request = pluginApp(Request::class);
+        $pfad = explode('?', (string)$request->getRequestUri())[0];
+        $treffer = [];
+
+        if (preg_match('#^/(?:[a-z]{2}/)?content/(warenkorb|kasse|bestellbestaetigung)/?$#', $pfad, $treffer) === 1) {
+            return $treffer[1];
         }
 
         return '';

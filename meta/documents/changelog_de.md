@@ -1,5 +1,9 @@
 # Release Notes für BERMARO Zählung
 
+## 1.1.6
+
+- Fehler behoben: Der Warenkorb wird auch gezählt, wenn der Shop zwei Warenkorb-Adressen hat.
+
 ## 1.1.5
 
 - Fehler behoben: Das Ausschalten der Zählung bleibt jetzt gespeichert.
