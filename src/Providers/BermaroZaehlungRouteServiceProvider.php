@@ -20,8 +20,6 @@ class BermaroZaehlungRouteServiceProvider extends RouteServiceProvider
         // Öffentlich im Shop
         $router->get('bermaro-zaehlung/bild/{seite}', 'BermaroZaehlung\Controllers\ZaehlController@bild');
         $router->get('bermaro-zaehlung', 'BermaroZaehlung\Controllers\ZaehlController@seite');
-        $router->get('bermaro-zaehlung/aus', 'BermaroZaehlung\Controllers\ZaehlController@ausschalten');
-        $router->get('bermaro-zaehlung/ein', 'BermaroZaehlung\Controllers\ZaehlController@einschalten');
 
         // Nur mit Plenty-Anmeldung: /rest/bermaro-zaehlung/summen
         $api->version(['v1'], ['middleware' => ['oauth']], function ($router) {

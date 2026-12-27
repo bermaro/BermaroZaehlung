@@ -1,5 +1,9 @@
 # Release Notes für BERMARO Zählung
 
+## 1.1.3
+
+- Fehler behoben: Das Ausschalten der Zählung bleibt jetzt gespeichert.
+
 ## 1.1.2
 
 - Im Testbetrieb stehen die heutigen Summen zur Kontrolle im Plenty-Log.

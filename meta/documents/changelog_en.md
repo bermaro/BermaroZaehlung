@@ -1,5 +1,9 @@
 # Release Notes for BERMARO Counter
 
+## 1.1.3
+
+- Fixed: switching the counter off is now remembered.
+
 ## 1.1.2
 
 - In test mode the totals of the day are written to the Plenty log.

@@ -24,13 +24,24 @@
     <p>Wir zählen, wie oft Produktseiten, Warenkorb, Kasse und Bestellbestätigung aufgerufen werden. Gespeichert werden nur der Shop, das Datum, die Art der Seite und die Anzahl. Ihre IP-Adresse, Ihr Browser und Ihr Kundenkonto werden dabei nicht gespeichert.</p>
 {% if ausgeschaltet %}
     <p class="stand" role="status">Die Zählung ist in diesem Browser ausgeschaltet.</p>
-    <form action="/bermaro-zaehlung/ein" method="get"><button type="submit">Zählung einschalten</button></form>
+    <button type="button" id="schalter" data-wert="">Zählung einschalten</button>
 {% else %}
     <p class="stand" role="status">Die Zählung ist in diesem Browser eingeschaltet.</p>
-    <form action="/bermaro-zaehlung/aus" method="get"><button type="submit">Zählung ausschalten</button></form>
+    <button type="button" id="schalter" data-wert="aus">Zählung ausschalten</button>
 {% endif %}
+    <noscript><p>Zum Umschalten muss JavaScript in Ihrem Browser erlaubt sein.</p></noscript>
     <p class="klein">Beim Ausschalten merkt sich Ihr Browser für ein Jahr nur das Wort „aus“. Wenn Sie Ihre Cookies löschen oder ein anderes Gerät verwenden, schalten Sie die Zählung dort bitte erneut aus.</p>
     <p class="klein"><a href="/">Zurück zum Shop</a></p>
 </main>
+<script>
+    // Der Wert wird bewusst hier im Browser gespeichert: Cookies, die der Server setzt, verschlüsselt Plenty,
+    // dann wäre der Inhalt bei jedem Besucher anders. So steht dort bei allen nur "aus".
+    document.getElementById('schalter').addEventListener('click', function () {
+        var wert = this.getAttribute('data-wert');
+        var dauer = wert === 'aus' ? 31536000 : 0;
+        document.cookie = 'bermaro_zaehlung=' + wert + '; Path=/; Max-Age=' + dauer + '; Secure; SameSite=Lax';
+        window.location.replace('/bermaro-zaehlung');
+    });
+</script>
 </body>
 </html>

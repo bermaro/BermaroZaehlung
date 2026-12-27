@@ -17,7 +17,7 @@ class ZaehlController extends Controller
 {
     use Loggable;
 
-    /** Name des Cookies, das nur nach einem Widerspruch gesetzt wird. Einziger Inhalt: "aus" */
+    /** Name des Cookies, das die Widerspruchsseite im Browser setzt. Einziger Inhalt: "aus" */
     const COOKIE = 'bermaro_zaehlung';
 
     /** Unsichtbares Bild, 1 x 1 Punkt */
@@ -62,7 +62,7 @@ class ZaehlController extends Controller
     }
 
     /**
-     * Zeigt die Seite mit dem Schalter.
+     * Zeigt die Seite mit dem Schalter. Umgeschaltet wird im Browser, siehe Widerspruch.twig.
      *
      * @param Request  $request
      * @param Response $response
@@ -71,51 +71,7 @@ class ZaehlController extends Controller
      */
     public function seite(Request $request, Response $response, Twig $twig)
     {
-        return $this->zeigeSeite($response, $twig, $this->hatWidersprochen($request), '');
-    }
-
-    /**
-     * Schaltet die Zählung für diesen Browser aus.
-     *
-     * @param Response $response
-     * @param Twig     $twig
-     * @return Response
-     */
-    public function ausschalten(Response $response, Twig $twig)
-    {
-        // Gilt ein Jahr. Der Inhalt "aus" ist bei allen gleich und keine Kennung.
-        return $this->zeigeSeite($response, $twig, true, self::COOKIE . '=aus; Path=/; Max-Age=31536000; Secure; HttpOnly; SameSite=Lax');
-    }
-
-    /**
-     * Schaltet die Zählung für diesen Browser wieder ein und löscht das Cookie.
-     *
-     * @param Response $response
-     * @param Twig     $twig
-     * @return Response
-     */
-    public function einschalten(Response $response, Twig $twig)
-    {
-        return $this->zeigeSeite($response, $twig, false, self::COOKIE . '=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax');
-    }
-
-    /**
-     * @param Response $response
-     * @param Twig     $twig
-     * @param bool     $ausgeschaltet
-     * @param string   $cookie
-     * @return Response
-     */
-    private function zeigeSeite(Response $response, Twig $twig, bool $ausgeschaltet, string $cookie)
-    {
-        $kopfzeilen = [
-            'Content-Type'  => 'text/html; charset=utf-8',
-            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
-            'X-Robots-Tag'  => 'noindex, nofollow'
-        ];
-        if ($cookie !== '') {
-            $kopfzeilen['Set-Cookie'] = $cookie;
-        }
+        $ausgeschaltet = $this->hatWidersprochen($request);
 
         try {
             $html = $twig->render('BermaroZaehlung::Widerspruch', ['ausgeschaltet' => $ausgeschaltet]);
@@ -124,7 +80,11 @@ class ZaehlController extends Controller
             $html = $ausgeschaltet ? 'Die Zählung ist ausgeschaltet.' : 'Die Zählung ist eingeschaltet.';
         }
 
-        return $response->make($html, 200, $kopfzeilen);
+        return $response->make($html, 200, [
+            'Content-Type'  => 'text/html; charset=utf-8',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+            'X-Robots-Tag'  => 'noindex, nofollow'
+        ]);
     }
 
     /**
