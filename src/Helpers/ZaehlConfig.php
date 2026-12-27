@@ -35,11 +35,21 @@ class ZaehlConfig
      */
     public function istAktiv(): bool
     {
-        $gewuenschterShop = (int)$this->config->get('BermaroZaehlung.general.plentyId', 0);
+        $gewuenschterShop = $this->shopNummer();
 
         return $this->liesSchalter('general.active', false)
             && $gewuenschterShop > 0
             && $gewuenschterShop === (int)Utils::getPlentyId();
+    }
+
+    /**
+     * Eingestellte Plenty-ID des Shops, in dem gezählt wird.
+     *
+     * @return int
+     */
+    public function shopNummer(): int
+    {
+        return (int)$this->config->get('BermaroZaehlung.general.plentyId', 0);
     }
 
     /**

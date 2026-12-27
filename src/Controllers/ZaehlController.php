@@ -40,7 +40,7 @@ class ZaehlController extends Controller
                 && $config->istAktiv()
                 && !$this->hatWidersprochen($request)
             ) {
-                $zaehlService->zaehle($seite, $config->istTestbetrieb());
+                $zaehlService->zaehle($config->shopNummer(), $seite, $config->istTestbetrieb());
             }
         } catch (\Throwable $exception) {
             // Das Bild wird trotzdem ausgeliefert, damit im Shop nichts kaputt aussieht

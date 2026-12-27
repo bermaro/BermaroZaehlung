@@ -1,5 +1,9 @@
 # Release Notes für BERMARO Zählung
 
+## 1.1.0
+
+- Shop-Nummer ergänzt, damit sich die Zahlen mehrerer Shops nicht mischen.
+
 ## 1.0.0
 
 - Erste Fassung: anonyme Zählung von Produktseite, Warenkorb, Kasse und Bestellbestätigung.

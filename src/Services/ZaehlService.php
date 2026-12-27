@@ -12,8 +12,8 @@ use Plenty\Modules\Plugin\DataBase\Contracts\DataBase;
  */
 class ZaehlService
 {
-    /** Höchstens so viele Tage arbeitet ein nächtlicher Lauf ab */
-    const MAX_TAGE_JE_LAUF = 60;
+    /** Höchstens so viele Tage (je Shop einzeln gerechnet) arbeitet ein nächtlicher Lauf ab */
+    const MAX_TAGE_JE_LAUF = 180;
 
     /** @var DataBase */
     private $datenbank;
@@ -27,15 +27,17 @@ class ZaehlService
     }
 
     /**
-     * Speichert einen Aufruf. Mehr als Datum und Seitenart wird nicht festgehalten.
+     * Speichert einen Aufruf. Mehr als Shop, Datum und Seitenart wird nicht festgehalten.
      *
+     * @param int    $shop
      * @param string $seite
      * @param bool   $testbetrieb
      */
-    public function zaehle(string $seite, bool $testbetrieb)
+    public function zaehle(int $shop, string $seite, bool $testbetrieb)
     {
         /** @var Aufruf $aufruf */
         $aufruf = pluginApp(Aufruf::class);
+        $aufruf->plentyId = $shop;
         $aufruf->datum = date('Y-m-d');
         $aufruf->seite = ($testbetrieb ? ZaehlConfig::TEST_VORSILBE : '') . $seite;
 
@@ -51,35 +53,42 @@ class ZaehlService
         $heute = date('Y-m-d');
 
         for ($i = 0; $i < self::MAX_TAGE_JE_LAUF; $i++) {
-            $datum = $this->aeltesterEinzeltag();
-            if ($datum === '' || $datum >= $heute) {
+            $aeltester = $this->datenbank->query(Aufruf::class)->orderBy('datum', 'asc')->limit(1)->get();
+            if (count($aeltester) === 0 || (string)$aeltester[0]->datum >= $heute) {
                 return;
             }
+            $shop = (int)$aeltester[0]->plentyId;
+            $datum = (string)$aeltester[0]->datum;
 
             foreach ($this->alleSeitenarten() as $seite) {
-                $anzahl = $this->zaehleEinzelzeilen($datum, $seite);
+                $anzahl = $this->zaehleEinzelzeilen($shop, $datum, $seite);
                 if ($anzahl > 0) {
-                    $this->speichereTagessumme($datum, $seite, $anzahl);
+                    $this->speichereTagessumme($shop, $datum, $seite, $anzahl);
                 }
             }
 
-            // Erst löschen, wenn alle Summen dieses Tages gespeichert sind
-            $this->datenbank->query(Aufruf::class)->where('datum', '=', $datum)->delete();
+            // Erst löschen, wenn alle Summen dieses Shops und Tages gespeichert sind
+            $this->datenbank->query(Aufruf::class)
+                ->where('plentyId', '=', $shop)
+                ->where('datum', '=', $datum)
+                ->delete();
         }
     }
 
     /**
-     * Summen je Tag und Seitenart für einen Zeitraum, einschließlich des laufenden Tages.
+     * Summen eines Shops je Tag und Seitenart für einen Zeitraum, einschließlich des laufenden Tages.
      *
+     * @param int    $shop
      * @param string $von JJJJ-MM-TT
      * @param string $bis JJJJ-MM-TT
      * @return array
      */
-    public function summen(string $von, string $bis): array
+    public function summen(int $shop, string $von, string $bis): array
     {
         $tage = [];
 
         $gespeichert = $this->datenbank->query(Tagessumme::class)
+            ->where('plentyId', '=', $shop)
             ->where('datum', '>=', $von)
             ->where('datum', '<=', $bis)
             ->get();
@@ -91,12 +100,12 @@ class ZaehlService
         }
 
         // Tage, die noch nicht zusammengefasst sind (normalerweise nur heute)
-        $aeltester = $this->aeltesterEinzeltag();
+        $aeltester = $this->aeltesterEinzeltag($shop);
         if ($aeltester !== '') {
             $ende = min($bis, date('Y-m-d'));
             for ($datum = max($von, $aeltester); $datum <= $ende; $datum = $this->folgetag($datum)) {
                 foreach ($this->alleSeitenarten() as $seite) {
-                    $anzahl = $this->zaehleEinzelzeilen($datum, $seite);
+                    $anzahl = $this->zaehleEinzelzeilen($shop, $datum, $seite);
                     if ($anzahl > 0) {
                         $tage[$datum][$seite] = max($anzahl, $tage[$datum][$seite] ?? 0);
                     }
@@ -134,25 +143,32 @@ class ZaehlService
     }
 
     /**
-     * Ältestes Datum, zu dem es noch Einzelzeilen gibt, sonst leer.
+     * Ältestes Datum, zu dem es in diesem Shop noch Einzelzeilen gibt, sonst leer.
      *
+     * @param int $shop
      * @return string
      */
-    private function aeltesterEinzeltag(): string
+    private function aeltesterEinzeltag(int $shop): string
     {
-        $zeilen = $this->datenbank->query(Aufruf::class)->orderBy('datum', 'asc')->limit(1)->get();
+        $zeilen = $this->datenbank->query(Aufruf::class)
+            ->where('plentyId', '=', $shop)
+            ->orderBy('datum', 'asc')
+            ->limit(1)
+            ->get();
 
         return count($zeilen) > 0 ? (string)$zeilen[0]->datum : '';
     }
 
     /**
+     * @param int    $shop
      * @param string $datum
      * @param string $seite
      * @return int
      */
-    private function zaehleEinzelzeilen(string $datum, string $seite): int
+    private function zaehleEinzelzeilen(int $shop, string $datum, string $seite): int
     {
         return (int)$this->datenbank->query(Aufruf::class)
+            ->where('plentyId', '=', $shop)
             ->where('datum', '=', $datum)
             ->where('seite', '=', $seite)
             ->count();
@@ -161,13 +177,15 @@ class ZaehlService
     /**
      * Legt die Tagessumme an. Gibt es sie schon (abgebrochener Lauf), bleibt die größere Zahl stehen.
      *
+     * @param int    $shop
      * @param string $datum
      * @param string $seite
      * @param int    $anzahl
      */
-    private function speichereTagessumme(string $datum, string $seite, int $anzahl)
+    private function speichereTagessumme(int $shop, string $datum, string $seite, int $anzahl)
     {
         $vorhanden = $this->datenbank->query(Tagessumme::class)
+            ->where('plentyId', '=', $shop)
             ->where('datum', '=', $datum)
             ->where('seite', '=', $seite)
             ->get();
@@ -180,6 +198,7 @@ class ZaehlService
         } else {
             /** @var Tagessumme $summe */
             $summe = pluginApp(Tagessumme::class);
+            $summe->plentyId = $shop;
             $summe->datum = $datum;
             $summe->seite = $seite;
         }
