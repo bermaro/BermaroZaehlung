@@ -1,5 +1,9 @@
 # Release Notes for BERMARO Counter
 
+## 1.1.8
+
+- Fixed: the order confirmation is only counted right after the purchase, no longer when the link in an order email is opened.
+
 ## 1.1.7
 
 - New: in test mode the invisible counter image states whether the visit was stored.

@@ -1,5 +1,9 @@
 # Release Notes für BERMARO Zählung
 
+## 1.1.8
+
+- Behoben: Die Bestellbestätigung zählt nur noch direkt nach dem Kauf, nicht mehr beim Öffnen des Links aus einer Bestell-Mail.
+
 ## 1.1.7
 
 - Neu: Im Testbetrieb steht im unsichtbaren Zählbild, ob der Aufruf gespeichert wurde.

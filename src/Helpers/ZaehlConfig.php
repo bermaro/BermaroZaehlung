@@ -72,6 +72,40 @@ class ZaehlConfig
      */
     public function aktuelleSeite(): string
     {
+        $seite = $this->seiteAusVorlage();
+
+        // Links aus Bestell-Mails führen ebenfalls auf die Bestellbestätigung. Sie sind kein neuer Kauf.
+        if ($seite === 'bestellbestaetigung' && $this->istAufrufPerLink()) {
+            return '';
+        }
+
+        return $seite;
+    }
+
+    /**
+     * Nach dem Kauf leitet der Shop auf die Bestellbestätigung ohne Auftragsnummer weiter.
+     * Links aus E-Mails und aus dem Kundenkonto enthalten dagegen immer die Auftragsnummer in der Adresse.
+     * Die Nummer selbst wird nicht gelesen und nicht gespeichert.
+     *
+     * @return bool
+     */
+    private function istAufrufPerLink(): bool
+    {
+        /** @var Request $request */
+        $request = pluginApp(Request::class);
+        $adresse = (string)$request->getRequestUri();
+
+        return preg_match('#[?&](?:orderId|accessKey)=#i', $adresse) === 1
+            || preg_match('#^/(?:[a-z]{2}/)?confirmation/\d+#', $adresse) === 1;
+    }
+
+    /**
+     * Seitenart nach der Vorlage des Shops.
+     *
+     * @return string
+     */
+    private function seiteAusVorlage(): string
+    {
         $vorlage = (string)TemplateService::$currentTemplate;
 
         if ($vorlage === 'tpl.item') {
